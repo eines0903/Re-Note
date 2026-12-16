@@ -1,10 +1,10 @@
-# 🎵 MUNote — 線上黑膠音樂播放器與桌面應用程式
+# 🎵 Re:Note — Replay the music, Relive the memories
 
 <div align="center">
 
-![MUNote](public/favicon.svg)
+![Re:Note](public/favicon.svg)
 
-**MUNote — 以擬真黑膠唱片機為核心美學的跨平台音樂播放器與桌面應用程式**  
+**Re:Note — 以擬真黑膠唱片機與音樂日記為核心美學的跨平台音樂播放器**  
 *極致純淨聽感儀式感 • 雙引擎音訊核心 • Supabase 雲端混合架構 • 全功能離線 PWA • 桌面懸浮迷你黑膠*
 
 [![React 19](https://img.shields.io/badge/React-19.0-61dafb?logo=react&logoColor=white)](https://react.dev/)

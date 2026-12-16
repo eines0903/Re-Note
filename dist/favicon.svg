@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="renoteBg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF9F2" />
+      <stop offset="55%" stop-color="#F5E3D0" />
+      <stop offset="100%" stop-color="#E9C7AA" />
+    </linearGradient>
+    <linearGradient id="renoteInk" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6B4430" />
+      <stop offset="100%" stop-color="#472A1B" />
+    </linearGradient>
+  </defs>
+
+  <!-- 溫潤奶油圓角方形徽章底圖 -->
+  <rect
+    x="5"
+    y="5"
+    width="118"
+    height="118"
+    rx="28"
+    fill="url(#renoteBg)"
+    stroke="#9E6E52"
+    stroke-width="4"
+  />
+  <!-- 內框微細裝飾線 -->
+  <rect
+    x="13"
+    y="13"
+    width="102"
+    height="102"
+    rx="21"
+    fill="none"
+    stroke="#C99A78"
+    stroke-opacity="0.45"
+    stroke-width="1.8"
+    stroke-dasharray="4 3"
+  />
+
+  <!-- 左側：高音譜號 (Treble Clef) -->
+  <g stroke="url(#renoteInk)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- 中心主軸 -->
+    <path d="M45 24 L41 101" stroke-width="4.8" />
+    <!-- 上方水滴環 -->
+    <path d="M45 24 C56 26, 56 42, 43 52" stroke-width="4.8" />
+    <!-- 中央渦旋弧線 -->
+    <path
+      d="M43 52 C27 63, 27 83, 43 85 C56 86, 61 74, 55 64 C50 56, 38 59, 39 69 C40 75, 47 76, 49 71"
+      stroke-width="4.8"
+    />
+    <!-- 底部收尾小圓捲 -->
+    <path d="M41 101 C37 107, 29 105, 30 98" stroke-width="4.2" />
+  </g>
+  <circle cx="31.5" cy="97.5" r="3.4" fill="url(#renoteInk)" />
+
+  <!-- 右側：音樂反覆記號 (Repeat Sign ||:) -->
+  <!-- 粗豎線 -->
+  <rect x="69" y="31" width="7.5" height="66" rx="3" fill="url(#renoteInk)" />
+  <!-- 細豎線 -->
+  <rect x="82.5" y="31" width="3.5" height="66" rx="1.75" fill="url(#renoteInk)" />
+  <!-- 上下兩顆反覆圓點 (:) -->
+  <circle cx="96.5" cy="54" r="5" fill="url(#renoteInk)" />
+  <circle cx="96.5" cy="74" r="5" fill="url(#renoteInk)" />
+</svg>

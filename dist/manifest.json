@@ -1,0 +1,17 @@
+{
+  "name": "Re:Note",
+  "short_name": "Re:Note",
+  "description": "Replay the music, Relive the memories — 暖心黑膠音樂日記播放器",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#18181b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,52 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FDF5EE" />
-      <stop offset="55%" stop-color="#EED3BE" />
-      <stop offset="100%" stop-color="#E6B08C" />
+    <linearGradient id="renoteBg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF9F2" />
+      <stop offset="55%" stop-color="#F5E3D0" />
+      <stop offset="100%" stop-color="#E9C7AA" />
     </linearGradient>
-    <linearGradient id="coverGrad" x1="28" y1="18" x2="104" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#D2A48D" />
-      <stop offset="100%" stop-color="#9A6449" />
-    </linearGradient>
-    <linearGradient id="spineGrad" x1="24" y1="18" x2="40" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#8C573E" />
-      <stop offset="100%" stop-color="#6B402C" />
+    <linearGradient id="renoteInk" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6B4430" />
+      <stop offset="100%" stop-color="#472A1B" />
     </linearGradient>
   </defs>
 
-  <!-- 圓角暖陽奶油底圖 -->
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgGrad)" stroke="#D2A48D" stroke-width="3" />
+  <!-- 溫潤奶油圓角方形徽章底圖 -->
+  <rect
+    x="5"
+    y="5"
+    width="118"
+    height="118"
+    rx="28"
+    fill="url(#renoteBg)"
+    stroke="#9E6E52"
+    stroke-width="4"
+  />
+  <!-- 內框微細裝飾線 -->
+  <rect
+    x="13"
+    y="13"
+    width="102"
+    height="102"
+    rx="21"
+    fill="none"
+    stroke="#C99A78"
+    stroke-opacity="0.45"
+    stroke-width="1.8"
+    stroke-dasharray="4 3"
+  />
 
-  <!-- 日記本底部微陰影與側邊奶油紙頁 -->
-  <rect x="30" y="22" width="74" height="88" rx="12" fill="#FFF9F2" stroke="#B68469" stroke-width="2.5" />
-  <line x1="99" y1="30" x2="99" y2="102" stroke="#E6D3C2" stroke-width="2" stroke-linecap="round" />
-
-  <!-- 精裝日記本封面 -->
-  <rect x="25" y="18" width="74" height="88" rx="11" fill="url(#coverGrad)" stroke="#754832" stroke-width="2.5" />
-
-  <!-- 書脊裝訂邊 -->
-  <path d="M36 18 H29 C26.8 18 25 19.8 25 22 V102 C25 104.2 26.8 106 29 106 H36 V18 Z" fill="url(#spineGrad)" />
-  <line x1="37" y1="19" x2="37" y2="105" stroke="#F6DFC2" stroke-opacity="0.45" stroke-width="1.5" />
-
-  <!-- 絲質磚紅書籤緞帶 -->
-  <path d="M77 18 H89 V38 L83 33 L77 38 V18 Z" fill="#C8644B" />
-
-  <!-- 封面內框燙金裝飾 -->
-  <rect x="43" y="26" width="49" height="72" rx="6" fill="none" stroke="#FDF5EE" stroke-opacity="0.55" stroke-width="1.8" />
-
-  <!-- 封面中央可愛雙音符 (♫) -->
-  <g fill="#FFF9F2">
-    <!-- 音符符頭 -->
-    <ellipse cx="57" cy="76" rx="6.8" ry="5.2" transform="rotate(-18 57 76)" />
-    <ellipse cx="77" cy="71" rx="6.8" ry="5.2" transform="rotate(-18 77 71)" />
-    <!-- 符幹 -->
-    <rect x="61.5" y="45" width="4" height="30" rx="2" />
-    <rect x="81.5" y="41" width="4" height="29" rx="2" />
-    <!-- 連結橫樑 -->
-    <path d="M61.5 45 L85.5 40 V47 L61.5 52 Z" />
+  <!-- 左側：高音譜號 (Treble Clef) -->
+  <g stroke="url(#renoteInk)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- 中心主軸 -->
+    <path d="M45 24 L41 101" stroke-width="4.8" />
+    <!-- 上方水滴環 -->
+    <path d="M45 24 C56 26, 56 42, 43 52" stroke-width="4.8" />
+    <!-- 中央渦旋弧線 -->
+    <path
+      d="M43 52 C27 63, 27 83, 43 85 C56 86, 61 74, 55 64 C50 56, 38 59, 39 69 C40 75, 47 76, 49 71"
+      stroke-width="4.8"
+    />
+    <!-- 底部收尾小圓捲 -->
+    <path d="M41 101 C37 107, 29 105, 30 98" stroke-width="4.2" />
   </g>
+  <circle cx="31.5" cy="97.5" r="3.4" fill="url(#renoteInk)" />
 
-  <!-- 右下角小星光點綴 -->
-  <circle cx="84" cy="88" r="2.5" fill="#FCE9D5" />
+  <!-- 右側：音樂反覆記號 (Repeat Sign ||:) -->
+  <!-- 粗豎線 -->
+  <rect x="69" y="31" width="7.5" height="66" rx="3" fill="url(#renoteInk)" />
+  <!-- 細豎線 -->
+  <rect x="82.5" y="31" width="3.5" height="66" rx="1.75" fill="url(#renoteInk)" />
+  <!-- 上下兩顆反覆圓點 (:) -->
+  <circle cx="96.5" cy="54" r="5" fill="url(#renoteInk)" />
+  <circle cx="96.5" cy="74" r="5" fill="url(#renoteInk)" />
 </svg>
