@@ -1376,7 +1376,7 @@ export default function App() {
               onEditCover={() => setIsCoverModalOpen(true)}
             />
 
-            <div className="flex-1 w-full min-w-0 flex flex-col h-[320px] md:h-[310px] justify-between overflow-hidden">
+            <div className="flex-1 w-full min-w-0 flex flex-col min-h-[332px] justify-between gap-2">
               {/* 歌名與歌手 */}
               <div className="min-w-0 shrink-0 h-12 flex flex-col justify-center">
                 <div className="flex items-center justify-between gap-2">
@@ -1453,7 +1453,7 @@ export default function App() {
               </div>
 
               {/* 進度條與播放控制按鈕 */}
-              <div className="mt-auto pt-2 space-y-2.5 shrink-0">
+              <div className="mt-auto pt-1 pb-1.5 space-y-2 shrink-0">
                 {/* 進度條 */}
                 <div className="space-y-1">
                   <input
@@ -1483,10 +1483,10 @@ export default function App() {
                       onClick={cyclePlaybackMode}
                       className={`p-2 rounded-xl text-xs font-medium border transition flex items-center gap-1 ${
                         playbackMode === 'loop-one'
-                          ? 'text-amber-400 bg-amber-500/10 border-amber-500/30'
+                          ? 'text-amber-400 bg-amber-500/15 border-amber-500/35'
                           : playbackMode === 'stop-after'
-                          ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
-                          : 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30'
+                          ? 'text-rose-400 bg-rose-500/15 border-rose-500/35'
+                          : 'munote-song-active text-amber-300 bg-[#B97B57]/15 border-[#C88C68]/45'
                       }`}
                       title="點擊切換循環播放模式"
                     >
@@ -1580,7 +1580,7 @@ export default function App() {
                       step="0.05"
                       value={isMuted ? 0 : volume}
                       onChange={(e) => setVolume(parseFloat(e.target.value))}
-                      className="w-16 h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                      className="w-16 h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[#B97B57]"
                       title={`音量: ${Math.round((isMuted ? 0 : volume) * 100)}%`}
                     />
                   </div>
