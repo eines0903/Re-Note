@@ -1436,6 +1436,9 @@ export default function App() {
                   lyricData={lyricData}
                   currentTime={currentTime}
                   duration={duration}
+                  isPlaying={isPlaying}
+                  isYouTube={isYouTube}
+                  audioElement={audioRef.current}
                   lyricOffset={currentSong.lyricOffset || 0}
                   isAutoFetching={isAutoFetchingLyric}
                   introDetection={introDetection}

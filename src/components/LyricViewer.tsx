@@ -1,11 +1,15 @@
 import React, { useEffect, useRef, useMemo, useState } from 'react';
 import type { LyricParseResult } from '../types/song';
 import type { IntroDetectionResult } from '../utils/introDetector';
+import { LyricAudioVisualizer } from './LyricAudioVisualizer';
 
 interface LyricViewerProps {
   lyricData: LyricParseResult;
   currentTime: number;
   duration?: number;
+  isPlaying?: boolean;
+  isYouTube?: boolean;
+  audioElement?: HTMLAudioElement | null;
   lyricOffset?: number;
   isAutoFetching?: boolean;
   introDetection?: IntroDetectionResult | null;
@@ -22,6 +26,9 @@ export const LyricViewer: React.FC<LyricViewerProps> = ({
   lyricData,
   currentTime,
   duration = 0,
+  isPlaying = false,
+  isYouTube = false,
+  audioElement = null,
   lyricOffset = 0,
   isAutoFetching = false,
   introDetection = null,
@@ -161,8 +168,15 @@ export const LyricViewer: React.FC<LyricViewerProps> = ({
       )}
 
       <div
-        className="w-full h-28 bg-zinc-950/60 rounded-2xl px-4 py-2 overflow-hidden border border-zinc-800/80 relative shrink-0 group transition hover:border-zinc-700/80"
+        className="w-full h-32 bg-zinc-950/60 rounded-2xl px-7 py-4 overflow-hidden border border-zinc-800/80 relative shrink-0 group transition hover:border-zinc-700/80"
       >
+        {/* 360° 環繞歌詞的音樂動態音波光環（支援本機 MP3 真實頻譜與 YouTube 律動波形） */}
+        <LyricAudioVisualizer
+          isPlaying={isPlaying}
+          isYouTube={isYouTube}
+          audioElement={audioElement}
+        />
+
         {/* 右上角懸停微調與編輯工具列 */}
         {hasAnyLyrics && (
           <div
@@ -222,9 +236,9 @@ export const LyricViewer: React.FC<LyricViewerProps> = ({
         </div>
       )}
 
-      {/* 歌詞滾動區域（帶上下柔化漸層遮罩） */}
+      {/* 歌詞滾動區域（帶上下柔化漸層遮罩，浮於音波光環正中央） */}
       <div
-        className="h-full w-full"
+        className="relative z-10 h-full w-full"
         style={{
           maskImage:
             'linear-gradient(to bottom, transparent, black 18%, black 82%, transparent)',
