@@ -1,0 +1,482 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 黑膠旋轉動畫（GPU 硬體加速，60fps 零掉幀） */
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg) translateZ(0);
+  }
+  to {
+    transform: rotate(360deg) translateZ(0);
+  }
+}
+
+.animate-vinyl {
+  animation: vinyl-spin 20s linear infinite;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.animate-spin-slow {
+  animation: vinyl-spin 4s linear infinite;
+  will-change: transform;
+}
+
+/* 動態島即時音頻律動波形柱動畫 */
+@keyframes island-eq {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.island-eq-bar {
+  transform-origin: bottom;
+  animation: island-eq 0.9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.island-morph {
+  transition:
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+}
+
+/* 原生感流暢彈窗進場動畫 */
+@keyframes munote-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-fade-in,
+.animate-fadeIn {
+  animation: munote-fade-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 全域滑順捲動與按鈕即時觸感 */
+html {
+  scroll-behavior: smooth;
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 進度條與音量拉桿順暢手感 */
+input[type='range'] {
+  transition: height 0.15s ease, filter 0.15s ease;
+}
+
+input[type='range']:hover {
+  filter: brightness(1.1);
+}
+
+/* 隱藏原生捲軸 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================================================
+   日記本從書架取下 ＋ 3D 翻開精裝封面動畫 (Bookshelf Pull-Down & Book Open)
+   ============================================================================ */
+@keyframes diary-pull-from-shelf {
+  0% {
+    opacity: 0;
+    transform: translateY(-140px) scale(0.72) rotateX(18deg) rotateZ(-4deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(10px) scale(1.01) rotateX(3deg) rotateZ(0.8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg) rotateZ(0deg);
+  }
+}
+
+@keyframes diary-cover-flip {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+  65% {
+    transform: rotateY(-108deg);
+    opacity: 0.92;
+  }
+  100% {
+    transform: rotateY(-135deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@keyframes diary-page-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.diary-stage {
+  perspective: 1800px;
+}
+
+.diary-book-enter {
+  animation: diary-pull-from-shelf 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-style: preserve-3d;
+}
+
+.diary-cover-overlay {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: diary-cover-flip 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.28s forwards;
+}
+
+.diary-pages-reveal {
+  animation: diary-page-reveal 0.45s ease-out 0.32s both;
+}
+
+/* 真實橫線日記紙紋理 */
+.diary-ruled-paper {
+  background-color: #fbf6ee;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(186, 146, 118, 0.24) 31px,
+    rgba(186, 146, 118, 0.24) 32px
+  );
+  background-position: 0 8px;
+}
+
+/* 書頁中縫立體陰影 */
+.diary-spine-shadow {
+  background: linear-gradient(
+    to right,
+    rgba(92, 62, 42, 0) 0%,
+    rgba(92, 62, 42, 0.14) 46%,
+    rgba(58, 36, 22, 0.22) 50%,
+    rgba(92, 62, 42, 0.12) 54%,
+    rgba(92, 62, 42, 0) 100%
+  );
+}
+
+/* ============================================================================
+   暖陽奶油淺色系 (Warm Pastel Light Mode) — 高對比清晰閱讀優化 (WCAG AA+)
+   ============================================================================ */
+.munote-light {
+  color: #2c1d13;
+}
+
+/* 標題與主要文字：深濃可可墨色，絕不模糊吃力 */
+.munote-light h1,
+.munote-light h2,
+.munote-light h3,
+.munote-light h4 {
+  color: #24160d !important;
+}
+
+.munote-light .text-white,
+.munote-light .text-white\/95,
+.munote-light .text-zinc-100,
+.munote-light .text-zinc-200 {
+  color: #2c1d13 !important;
+}
+
+.munote-light .text-zinc-300 {
+  color: #463022 !important;
+}
+
+.munote-light .text-zinc-400,
+.munote-light .text-zinc-500,
+.munote-light .text-zinc-600 {
+  color: #664a37 !important;
+}
+
+/* 卡片底色：更紮實的溫潤象牙白毛玻璃，確保文字清晰銳利 */
+.munote-light .bg-zinc-900,
+.munote-light .bg-zinc-900\/80,
+.munote-light .bg-zinc-900\/70,
+.munote-light .bg-zinc-900\/90,
+.munote-light .bg-zinc-900\/95,
+.munote-light .bg-stone-900\/75,
+.munote-light .bg-stone-900\/80 {
+  background-color: rgba(255, 252, 248, 0.94) !important;
+  color: #2c1d13;
+}
+
+/* 防止任何深色漸層彈窗在暖陽淺色模式下與深棕字衝突 */
+.munote-light .from-zinc-900,
+.munote-light .from-emerald-950\/40,
+.munote-light .to-zinc-900 {
+  background-image: linear-gradient(135deg, #fffaf4 0%, #f7eadc 100%) !important;
+}
+
+.munote-light .bg-zinc-950,
+.munote-light .bg-zinc-950\/40,
+.munote-light .bg-zinc-950\/50,
+.munote-light .bg-zinc-950\/60,
+.munote-light .bg-zinc-950\/70,
+.munote-light .bg-black\/35,
+.munote-light .bg-black\/40,
+.munote-light .bg-black\/60 {
+  background-color: rgba(248, 237, 226, 0.88) !important;
+}
+
+.munote-light .bg-zinc-800,
+.munote-light .bg-zinc-800\/40,
+.munote-light .bg-zinc-800\/50,
+.munote-light .bg-zinc-800\/60,
+.munote-light .bg-zinc-800\/70,
+.munote-light .bg-zinc-800\/80,
+.munote-light .bg-zinc-800\/90,
+.munote-light .bg-zinc-700,
+.munote-light .bg-zinc-700\/80 {
+  background-color: rgba(246, 231, 217, 0.88) !important;
+}
+
+.munote-light .hover\:bg-zinc-700:hover,
+.munote-light .hover\:bg-zinc-800:hover {
+  background-color: rgba(235, 210, 188, 0.95) !important;
+}
+
+.munote-light .border-zinc-800,
+.munote-light .border-zinc-700,
+.munote-light .border-zinc-700\/80,
+.munote-light .border-zinc-700\/60,
+.munote-light .border-zinc-700\/50,
+.munote-light .border-white\/10 {
+  border-color: rgba(186, 138, 111, 0.5) !important;
+}
+
+/* 彩色點綴文字在淺底全部加深飽和度，確保高對比易讀 */
+.munote-light .text-amber-200,
+.munote-light .text-amber-300,
+.munote-light .text-amber-400 {
+  color: #8a4314 !important;
+}
+
+.munote-light .text-rose-200,
+.munote-light .text-rose-300,
+.munote-light .text-rose-400 {
+  color: #9b263b !important;
+}
+
+.munote-light .text-indigo-300,
+.munote-light .text-indigo-400 {
+  color: #4f3b8c !important;
+}
+
+.munote-light .text-emerald-200,
+.munote-light .text-emerald-300,
+.munote-light .text-emerald-400 {
+  color: #165b43 !important;
+}
+
+.munote-light .text-sky-200,
+.munote-light .text-sky-300 {
+  color: #1b4f7d !important;
+}
+
+.munote-light .text-violet-200,
+.munote-light .text-violet-300 {
+  color: #5b2e8a !important;
+}
+
+.munote-light .text-pink-200,
+.munote-light .text-pink-300 {
+  color: #91245b !important;
+}
+
+/* 飽和實心按鈕維持高對比白字 */
+.munote-light button.bg-indigo-600,
+.munote-light button.bg-red-600,
+.munote-light .bg-red-600\/90,
+.munote-light button.bg-emerald-600,
+.munote-light button.bg-emerald-600\/80,
+.munote-light button.bg-emerald-600\/90,
+.munote-light button.bg-purple-600\/90,
+.munote-light button.bg-rose-600 {
+  color: #ffffff !important;
+}
+
+.munote-light button.bg-indigo-600 span,
+.munote-light button.bg-emerald-600 span,
+.munote-light button.bg-emerald-600\/80 span,
+.munote-light button.bg-emerald-600\/90 span,
+.munote-light button.bg-purple-600\/90 span,
+.munote-light .bg-red-600\/90 span {
+  color: #ffffff !important;
+}
+
+/* 播放清單頁籤暖系高對比樣式（取代突兀亮紫、偏淡黃字與混濁灰底） */
+.munote-light .munote-tab-active {
+  background: linear-gradient(135deg, #c2825d 0%, #a56442 100%) !important;
+  color: #fffaf5 !important;
+  border-color: rgba(165, 100, 66, 0.5) !important;
+}
+
+.munote-light .munote-tab-active span {
+  color: #fffaf5 !important;
+}
+
+.munote-light .munote-tab-fav {
+  background-color: rgba(247, 231, 213, 0.95) !important;
+  color: #8c4814 !important;
+  border: 1px solid rgba(210, 164, 141, 0.7) !important;
+}
+
+.munote-light .munote-tab-fav:hover {
+  background-color: rgba(240, 215, 190, 0.98) !important;
+}
+
+.munote-light .munote-tab-fav-active {
+  background: linear-gradient(135deg, #cf8342 0%, #b36628 100%) !important;
+  color: #fffaf5 !important;
+  border-color: rgba(179, 102, 40, 0.55) !important;
+}
+
+.munote-light .munote-tab-fav-active span {
+  color: #fffaf5 !important;
+}
+
+.munote-light .munote-tab-add {
+  background-color: rgba(255, 250, 244, 0.9) !important;
+  color: #6b4a34 !important;
+  border-color: rgba(186, 138, 111, 0.75) !important;
+}
+
+.munote-light .munote-tab-add:hover {
+  background-color: rgba(243, 224, 206, 0.95) !important;
+  color: #3d2718 !important;
+}
+
+/* 保護實體黑膠唱片本身永遠是深黑色亮面 */
+.munote-light .vinyl-disc-surface {
+  background-color: #09090b !important;
+  color: #ffffff !important;
+}
+
+/* 保護動態島膠囊在暖陽淺色與深色模式下都維持高質感深焙可可黑＋暖奶油亮字 */
+.munote-island-shell {
+  background: linear-gradient(145deg, rgba(28, 20, 16, 0.96) 0%, rgba(15, 11, 9, 0.98) 100%) !important;
+  color: #fff9f2 !important;
+  border: 1px solid rgba(230, 176, 140, 0.28) !important;
+  box-shadow:
+    0 18px 44px rgba(20, 12, 8, 0.48),
+    0 2px 10px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 245, 232, 0.12) !important;
+}
+
+.munote-light .munote-island-shell,
+.munote-light .munote-island-shell .island-title {
+  color: #fff9f2 !important;
+}
+
+.munote-light .munote-island-shell .island-sub {
+  color: #d8c0ae !important;
+}
+
+.munote-light .munote-island-shell .island-accent {
+  color: #f3c6a5 !important;
+}
+
+.munote-light .munote-island-shell .island-btn {
+  color: #e6d3c2 !important;
+}
+
+.munote-light .munote-island-shell .island-btn:hover {
+  background-color: rgba(255, 245, 232, 0.14) !important;
+  color: #ffffff !important;
+}
+
+.munote-light .munote-island-shell .island-play-btn {
+  background: linear-gradient(135deg, #e6b08c 0%, #d28a62 100%) !important;
+  color: #1f140d !important;
+}
+
+.munote-light .munote-island-shell .island-progress-track {
+  background-color: rgba(255, 245, 232, 0.16) !important;
+}
+
+@keyframes island-track-pop {
+  0% {
+    transform: scale(0.95);
+  }
+  55% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-island-pop {
+  animation: island-track-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 迷你播放器全型態通用可拖曳進度條（支援動態島、旋轉泡泡、經典卡片與桌面 PiP） */
+.munote-mini-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.munote-mini-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #fff9f2;
+  border: 2px solid #d28a62;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.munote-mini-seek:hover::-webkit-slider-thumb,
+.munote-mini-seek:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+  background: #f3c6a5;
+}
+
+.munote-mini-seek::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #fff9f2;
+  border: 2px solid #d28a62;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+
+.munote-light input,
+.munote-light textarea,
+.munote-light select {
+  color: #24160d !important;
+}
+
+.munote-light input::placeholder,
+.munote-light textarea::placeholder {
+  color: #8a6d59 !important;
+}

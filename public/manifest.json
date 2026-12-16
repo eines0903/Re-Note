@@ -1,0 +1,17 @@
+{
+  "name": "MUNote",
+  "short_name": "MUNote",
+  "description": "具備擬真黑膠唱片機、桌面寵物模式、無廣告、自訂清單與全離線播放的音樂播放器",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#18181b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
