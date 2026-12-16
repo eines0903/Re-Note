@@ -5,7 +5,7 @@ import { getMoodPalette } from '../constants/moods';
 /**
  * 匯出個人音樂日記為 Markdown 回憶手札 (.md)
  */
-export function exportDiariesToMarkdown(diaries: MusicDiaryEntry[], title = 'MUNote 音樂日記手札') {
+export function exportDiariesToMarkdown(diaries: MusicDiaryEntry[], title = 'Re:Note 音樂日記手札') {
   if (diaries.length === 0) {
     alert('目前還沒有任何音樂日記可匯出喔！');
     return;
@@ -36,7 +36,7 @@ export function exportDiariesToMarkdown(diaries: MusicDiaryEntry[], title = 'MUN
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `MUNote_音樂日記手札_${new Date().toISOString().slice(0, 10)}.md`;
+  a.download = `ReNote_音樂日記手札_${new Date().toISOString().slice(0, 10)}.md`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -72,7 +72,7 @@ export function exportDiariesToCSV(diaries: MusicDiaryEntry[]) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `MUNote_音樂日記紀錄_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `ReNote_音樂日記紀錄_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -315,13 +315,13 @@ export async function downloadMonthlyMemoryCardPNG(params: {
   // 6. 底部品牌簽名
   ctx.fillStyle = '#71717a';
   ctx.font = '18px "Microsoft JhengHei", sans-serif';
-  ctx.fillText('MUNote · 黑膠音樂日記播放器  |  Designed & Built by 温采穎 & 蔡懷萱', 80, 1046);
+  ctx.fillText('Re:Note · Replay the music, Relive the memories  |  Designed & Built by 温采穎 & 蔡懷萱', 80, 1046);
 
   // 觸發下載 PNG
   const dataUrl = canvas.toDataURL('image/png');
   const link = document.createElement('a');
   link.href = dataUrl;
-  link.download = `MUNote_回憶小卡_${monthLabel}.png`;
+  link.download = `ReNote_回憶小卡_${monthLabel}.png`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

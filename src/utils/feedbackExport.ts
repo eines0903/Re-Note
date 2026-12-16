@@ -67,7 +67,7 @@ export function exportFeedbackToCSV(feedbackList: FeedbackItem[], selectedMonth?
   const url = URL.createObjectURL(blob);
 
   const monthLabel = selectedMonth && selectedMonth !== 'all' ? selectedMonth : '全部月份';
-  const fileName = `MUNote_用戶回饋月報表_${monthLabel}.csv`;
+  const fileName = `ReNote_用戶回饋月報表_${monthLabel}.csv`;
 
   const link = document.createElement('a');
   link.href = url;

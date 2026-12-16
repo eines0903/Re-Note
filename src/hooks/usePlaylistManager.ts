@@ -113,12 +113,14 @@ export const usePlaylistManager = (initialSongs: SongItem[] = []) => {
     return [current, ...fisherYatesShuffle(others)];
   }, [sortedSongs, isShuffle, currentSongId]);
 
-  // 4. 當前播放曲目
+  // 4. 當前播放曲目（即使切換到剛建立的空白自訂清單，仍保留正在播放的曲目，不會讓畫面消失或中斷音樂）
   const currentSong = useMemo<SongItem | null>(() => {
-    if (!currentQueue.length) return null;
-    const found = currentQueue.find((s) => s.id === currentSongId);
-    return found || currentQueue[0] || null;
-  }, [currentQueue, currentSongId]);
+    const inQueue = currentQueue.find((s) => s.id === currentSongId);
+    if (inQueue) return inQueue;
+    const inAll = allSongs.find((s) => s.id === currentSongId);
+    if (inAll) return inAll;
+    return currentQueue[0] || allSongs[0] || null;
+  }, [currentQueue, allSongs, currentSongId]);
 
   const toggleShuffle = useCallback(() => {
     setIsShuffle((prev) => !prev);

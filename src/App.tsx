@@ -25,6 +25,8 @@ import { formatTime } from './utils/formatTime';
 import { VinylRecord } from './components/VinylRecord';
 import { LyricViewer } from './components/LyricViewer';
 import { PlaylistDrawer } from './components/PlaylistDrawer';
+import { LeatherSidebar, type SidebarTabId } from './components/LeatherSidebar';
+import { DiaryBookshelfCard } from './components/DiaryBookshelfCard';
 import { BatchUploader } from './components/BatchUploader';
 import { CoverModal } from './components/CoverModal';
 import { YouTubeModal } from './components/YouTubeModal';
@@ -123,8 +125,11 @@ export default function App() {
     resetAllSettings,
   } = useButtonSettings();
 
-  // 隱藏歌曲清單，只留播放中的歌曲 (🔻/🔺 按鈕控制)
+  // 隱藏歌曲清單，只留播放中的歌曲 (🔻/🔺 按鈕控制) ＋ 左側索引列定位 ＋ 頂部全域搜尋
   const [isPlaylistCollapsed, setIsPlaylistCollapsed] = useState(false);
+  const [isPlaylistFocused, setIsPlaylistFocused] = useState(false);
+  const [globalSearchQuery, setGlobalSearchQuery] = useState('');
+  const playlistSectionRef = useRef<HTMLDivElement>(null);
 
   // 桌面寵物大小的迷你黑膠播放器 ＋ 縮小頁面/切換分頁自動偵測開關（預設開啟）
   const [isMiniPlayerOpen, setIsMiniPlayerOpen] = useState(false);
@@ -155,10 +160,12 @@ export default function App() {
   }, []);
 
   // 播放器自訂名稱 (支援一鍵重新命名與 LocalStorage 持久化)
-  const DEFAULT_PLAYER_NAME = 'MUNote';
+  const DEFAULT_PLAYER_NAME = 'Re:Note';
   const [playerName, setPlayerName] = useState<string>(() => {
     const saved = localStorage.getItem('vinyl_player_custom_name');
-    if (!saved || saved === '線上黑膠音樂播放器') return DEFAULT_PLAYER_NAME;
+    if (!saved || saved === '線上黑膠音樂播放器' || saved === 'MUNote') {
+      return DEFAULT_PLAYER_NAME;
+    }
     return saved;
   });
   const [isEditingPlayerName, setIsEditingPlayerName] = useState(false);
@@ -167,7 +174,7 @@ export default function App() {
 
   // 當播放器名稱變更時，即時更新網頁標籤頁 (Title)
   useEffect(() => {
-    document.title = playerName === DEFAULT_PLAYER_NAME ? 'MUNote' : `${playerName} - MUNote`;
+    document.title = playerName === DEFAULT_PLAYER_NAME ? 'Re:Note' : `${playerName} - Re:Note`;
   }, [playerName]);
 
   const handleStartRename = () => {
@@ -253,6 +260,8 @@ export default function App() {
     recordPlay,
     createPlaylist,
     deletePlaylist,
+    addSongToPlaylist,
+    removeSongFromPlaylist,
     reorderActiveSongs,
   } = usePlaylistManager();
 
@@ -385,7 +394,7 @@ export default function App() {
     if (!('mediaSession' in navigator) || !currentSong) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: currentSong.title || 'MUNote',
+        title: currentSong.title || 'Re:Note',
         artist: currentSong.artist || playerName,
         album: playerName,
         artwork: currentSong.coverUrl ? [{ src: currentSong.coverUrl, sizes: '512x512' }] : [],
@@ -480,7 +489,8 @@ export default function App() {
       // 1. 套用雲端個人設定 (播放器名稱、主題、按鍵外觀與快捷鍵)
       if (pulled.profile?.playerName) {
         const syncedName =
-          pulled.profile.playerName === '線上黑膠音樂播放器'
+          pulled.profile.playerName === '線上黑膠音樂播放器' ||
+          pulled.profile.playerName === 'MUNote'
             ? DEFAULT_PLAYER_NAME
             : pulled.profile.playerName;
         setPlayerName(syncedName);
@@ -938,13 +948,74 @@ export default function App() {
         }}
       />
 
-      {/* 頂部標頭：播放器自訂名稱 (一鍵重新命名) + 主題風格切換 */}
-      <header className="w-full max-w-6xl flex flex-wrap items-center justify-between gap-4 mb-4 pt-1">
+      {/* 全站主體雙欄排版：左側縫線皮革筆記本索引列 ＋ 右側 Re:Note 主內容區 */}
+      <div className="w-full max-w-[1340px] flex items-start gap-5 md:gap-7 flex-1 relative z-10 pb-20 md:pb-0">
+        <LeatherSidebar
+          activeTab={
+            (isDiaryModalOpen
+              ? 'diary'
+              : isReportModalOpen
+              ? 'recap'
+              : isThemeModalOpen
+              ? 'theme'
+              : isButtonSettingsModalOpen || isFeedbackModalOpen || isAuthModalOpen || isGuideModalOpen
+              ? 'settings'
+              : isPlaylistFocused
+              ? 'playlist'
+              : 'home') as SidebarTabId
+          }
+          playlists={playlists}
+          activePlaylistId={activePlaylistId}
+          onSelectHome={() => {
+            setIsPlaylistFocused(false);
+            setIsDiaryModalOpen(false);
+            setIsReportModalOpen(false);
+            setIsThemeModalOpen(false);
+            setIsButtonSettingsModalOpen(false);
+            setIsFeedbackModalOpen(false);
+            setIsAuthModalOpen(false);
+            setIsGuideModalOpen(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onSelectPlaylistItem={(playlistId) => {
+            setActivePlaylistId(playlistId);
+            setIsPlaylistCollapsed(false);
+            setIsPlaylistFocused(true);
+            setTimeout(() => {
+              playlistSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 60);
+          }}
+          onCreatePlaylist={async (name) => {
+            await createPlaylist(name);
+            setIsPlaylistCollapsed(false);
+            setIsPlaylistFocused(true);
+          }}
+          onSelectDiary={() => {
+            setIsPlaylistFocused(false);
+            openDiaryModal('calendar');
+          }}
+          onSelectRecap={() => {
+            setIsPlaylistFocused(false);
+            setIsReportModalOpen(true);
+          }}
+          onSelectTheme={() => {
+            setIsPlaylistFocused(false);
+            setIsThemeModalOpen(true);
+          }}
+          onOpenButtonSettings={() => setIsButtonSettingsModalOpen(true)}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
+          onOpenFeedback={() => setIsFeedbackModalOpen(true)}
+          onOpenGuide={() => setIsGuideModalOpen(true)}
+        />
+
+        <div className="flex-1 min-w-0 flex flex-col items-center">
+      {/* 頂部第一列（依手繪設計稿）：左＝Logo＋標題＋副標；右＝搜尋欄＋通知鈴鐺＋帳號頭像 */}
+      <header className="w-full max-w-6xl flex flex-wrap items-center justify-between gap-4 mb-3 pt-1">
         <div className="flex items-center gap-3">
           <img
             src="/favicon.svg"
-            alt="MUNote Logo"
-            className="w-10 h-10 rounded-2xl shadow-lg shadow-amber-500/20 select-none shrink-0"
+            alt="Re:Note Logo"
+            className="w-11 h-11 rounded-2xl shadow-md shadow-amber-900/15 select-none shrink-0"
           />
 
           {/* 播放器名稱展示與一鍵重新命名編輯區 */}
@@ -987,107 +1058,78 @@ export default function App() {
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2 group">
-              <h1
-                onClick={handleStartRename}
-                className="text-lg md:text-2xl font-black tracking-tight text-white/95 hover:text-amber-300 transition-colors cursor-pointer flex items-center gap-2 select-none"
-                title="點擊文字或按鈕即可一鍵重新命名播放器"
-              >
-                <span>{playerName}</span>
-              </h1>
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2 group">
+                <h1
+                  onClick={handleStartRename}
+                  className="text-2xl md:text-[26px] font-serif font-bold tracking-wide text-white/95 hover:text-amber-300 transition-colors cursor-pointer flex items-center gap-2 select-none leading-none"
+                  title="點擊文字或按鈕即可一鍵重新命名播放器"
+                >
+                  <span>{playerName}</span>
+                </h1>
+                <button
+                  onClick={handleStartRename}
+                  className="px-2 py-0.5 text-[11px] text-zinc-400 hover:text-amber-300 bg-white/5 hover:bg-white/15 rounded-lg border border-white/10 transition flex items-center gap-1 group-hover:border-amber-400/50"
+                  title="一鍵重新命名 PLAYER 的名字"
+                >
+                  <span>✏️</span>
+                  <span className="hidden sm:inline font-medium">重新命名</span>
+                </button>
+              </div>
+              <p className="text-[11px] text-zinc-400 italic tracking-wide mt-0.5 select-none">
+                Replay the music, Relive the memories
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* 右側：搜尋膠囊 ＋ 通知小鈴鐺 ＋ 雲端帳號頭像 */}
+        <div className="flex items-center gap-2.5 relative z-10">
+          <div className="relative flex items-center">
+            <span className="absolute left-3 text-xs opacity-65 pointer-events-none">🔍</span>
+            <input
+              type="text"
+              value={globalSearchQuery}
+              onChange={(e) => setGlobalSearchQuery(e.target.value)}
+              placeholder="搜尋歌曲、歌手..."
+              className="w-40 sm:w-52 pl-8 pr-7 py-1.5 text-xs rounded-full bg-zinc-900/70 border border-zinc-700/70 focus:outline-none focus:border-amber-400/80 text-white placeholder-zinc-400 shadow-sm transition"
+            />
+            {globalSearchQuery && (
               <button
-                onClick={handleStartRename}
-                className="px-2.5 py-1 text-xs text-zinc-400 hover:text-amber-300 bg-white/5 hover:bg-white/15 rounded-lg border border-white/10 transition flex items-center gap-1 group-hover:border-amber-400/50"
-                title="一鍵重新命名 PLAYER 的名字"
+                type="button"
+                onClick={() => setGlobalSearchQuery('')}
+                className="absolute right-2.5 text-[10px] text-zinc-400 hover:text-white"
+                title="清除搜尋"
               >
-                <span>✏️</span>
-                <span className="hidden sm:inline font-medium">重新命名</span>
+                ✕
               </button>
-            </div>
-          )}
-        </div>
-
-        {/* 右側：暖陽色系快速切換 ＋ 自訂色調工作室 */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-black/35 backdrop-blur-md p-1.5 rounded-full border border-amber-400/20 relative z-10">
-          {THEMES.slice(0, 4).map((theme) => (
-            <button
-              key={theme.id}
-              onClick={() => handleSelectTheme(theme)}
-              className={`px-3 py-1 text-xs rounded-full transition-all flex items-center gap-1 ${
-                !customColors.enabled && currentTheme.id === theme.id
-                  ? `${theme.accent} text-zinc-950 font-bold shadow`
-                  : 'text-zinc-300 hover:text-white'
-              }`}
-            >
-              <span>{theme.icon}</span>
-              <span>{theme.name}</span>
-            </button>
-          ))}
-          <button
-            onClick={() => setIsThemeModalOpen(true)}
-            className={`px-3 py-1 text-xs rounded-full transition-all flex items-center gap-1 border ${
-              customColors.enabled
-                ? 'bg-amber-400 text-zinc-950 font-bold border-amber-300 shadow'
-                : 'bg-white/10 hover:bg-white/20 text-amber-200 border-amber-400/30'
-            }`}
-            title="切換更多色系或自訂專屬色調"
-          >
-            <span>🎨</span>
-            <span>自訂色調</span>
-          </button>
-        </div>
-      </header>
-
-      {/* 次頂部功能列：離線狀態 + PWA 安裝 + 桌面迷你小窗 + YouTube 連接 + MP3 上傳 */}
-      <div className="w-full max-w-6xl flex flex-wrap justify-between items-center gap-3 mb-6">
-        {/* 左側：離線狀態徽章 + 雲端混合同步帳號按鈕 */}
-        <div className="flex flex-wrap items-center gap-2">
-          {!isOnline && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/20 border border-amber-500/40 rounded-xl text-amber-300 text-xs font-semibold animate-pulse">
-              <span>📡</span>
-              <span>離線模式 (本機曲庫就緒)</span>
-            </div>
-          )}
-
-          <button
-            onClick={() => openDiaryModal('calendar')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border bg-amber-500/20 hover:bg-amber-500/30 border-amber-500/45 text-amber-300 transition active:scale-95"
-            title="從書架取下 MUNote 精裝音樂日記本"
-          >
-            <span>📚</span>
-            <span>從書架拿日記</span>
-            {diaries.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-amber-500/25 text-[10px] font-mono">
-                {diaries.length}
-              </span>
             )}
-          </button>
+          </div>
 
           <button
+            type="button"
             onClick={() => setIsGuideModalOpen(true)}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border bg-zinc-900/70 hover:bg-zinc-800 border-zinc-700/80 text-zinc-300 transition active:scale-95"
-            title="查看 MUNote 功能導覽與使用小技巧"
+            className="w-9 h-9 rounded-full bg-zinc-900/75 hover:bg-zinc-800 border border-zinc-700/70 flex items-center justify-center text-sm shadow-sm transition active:scale-95"
+            title="使用小技巧與功能通知"
           >
-            <span>✨</span>
-            <span>小技巧</span>
+            🔔
           </button>
 
           <button
+            type="button"
             onClick={() => setIsAuthModalOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition active:scale-95 ${
+            className={`h-9 px-3 rounded-full border flex items-center gap-1.5 text-xs font-semibold shadow-sm transition active:scale-95 ${
               cloud.user
                 ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-300'
-                : 'bg-zinc-900/70 hover:bg-zinc-800 border-zinc-700/80 text-zinc-300'
+                : 'bg-zinc-900/75 hover:bg-zinc-800 border-zinc-700/70 text-zinc-300'
             }`}
             title="Supabase 雲端帳號與跨裝置混合同步"
           >
-            <span>{cloud.user ? (cloud.isAdmin ? '👑' : '☁️') : '☁️'}</span>
-            <span className="max-w-[140px] truncate">
+            <span className="text-sm">{cloud.user ? (cloud.isAdmin ? '👑' : '👤') : '👤'}</span>
+            <span className="hidden sm:inline max-w-[100px] truncate">
               {cloud.user
                 ? cloud.profile?.displayName || cloud.user.email?.split('@')[0]
-                : cloud.isSupabaseConfigured
-                ? '登入雲端同步'
-                : '雲端同步 (待設定)'}
+                : '登入雲端'}
             </span>
             {cloud.user && (
               <span className="text-[10px] opacity-80">
@@ -1101,6 +1143,48 @@ export default function App() {
               </span>
             )}
           </button>
+        </div>
+      </header>
+
+      {/* 頂部第二列（依手繪設計稿）：左＝暖陽色系快速膠囊；右＝桌面迷你黑膠 / YouTube / MP3 操作鈕 */}
+      <div className="w-full max-w-6xl flex flex-wrap justify-between items-center gap-3 mb-5">
+        {/* 左側：暖陽色系快速切換 ＋ 自訂色調 ＋ 離線提示 */}
+        <div className="flex flex-wrap items-center gap-1.5 relative z-10">
+          <div className="flex flex-wrap items-center gap-1 bg-black/35 backdrop-blur-md p-1 rounded-full border border-amber-400/20">
+            {THEMES.slice(0, 3).map((theme) => (
+              <button
+                key={theme.id}
+                onClick={() => handleSelectTheme(theme)}
+                className={`px-3 py-1 text-xs rounded-full transition-all flex items-center gap-1 ${
+                  !customColors.enabled && currentTheme.id === theme.id
+                    ? `${theme.accent} text-zinc-950 font-bold shadow`
+                    : 'text-zinc-300 hover:text-white'
+                }`}
+              >
+                <span>{theme.icon}</span>
+                <span>{theme.name}</span>
+              </button>
+            ))}
+            <button
+              onClick={() => setIsThemeModalOpen(true)}
+              className={`px-3 py-1 text-xs rounded-full transition-all flex items-center gap-1 border ${
+                customColors.enabled
+                  ? 'bg-amber-400 text-zinc-950 font-bold border-amber-300 shadow'
+                  : 'bg-white/10 hover:bg-white/20 text-amber-200 border-amber-400/30'
+              }`}
+              title="切換更多色系與色調工作室"
+            >
+              <span>🎨</span>
+              <span>自訂色調</span>
+            </button>
+          </div>
+
+          {!isOnline && (
+            <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-500/20 border border-amber-500/40 rounded-full text-amber-300 text-xs font-semibold animate-pulse">
+              <span>📡</span>
+              <span>離線模式</span>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -1271,19 +1355,20 @@ export default function App() {
         </div>
       </div>
 
-      {/* 主體播放區與清單區 */}
+      {/* 主體 Bento 雙欄區（依手繪設計稿）：左上＝黑膠播放卡、左下＝互動木質音樂日記書架、右側＝全高播放清單 */}
       {currentSong ? (
-        <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1 min-w-0">
-          {/* 左側：主播放器卡片 (若清單收合，自動寬幅置中展示) */}
+        <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch flex-1 min-w-0">
+          {/* 左側主欄：上方黑膠播放卡 ＋ 下方木質書架音樂日記卡 */}
           <div
             className={`${
               isPlaylistCollapsed
-                ? 'lg:col-span-12 max-w-3xl mx-auto w-full'
+                ? 'lg:col-span-12 max-w-4xl mx-auto w-full'
                 : 'lg:col-span-7 xl:col-span-8'
-            } p-6 md:p-8 rounded-3xl backdrop-blur-xl border shadow-2xl flex flex-col md:flex-row gap-6 md:gap-8 items-center min-w-0 overflow-hidden transition-all duration-300 ${
-              currentTheme.cardBg
-            }`}
+            } flex flex-col gap-5 min-w-0 transition-all duration-300`}
           >
+            <div
+              className={`p-5 md:p-6 rounded-3xl backdrop-blur-xl border shadow-2xl flex flex-col md:flex-row gap-5 md:gap-7 items-center min-w-0 overflow-hidden transition-all duration-300 ${currentTheme.cardBg}`}
+            >
             <VinylRecord
               coverUrl={currentSong.coverUrl}
               title={currentSong.title}
@@ -1499,16 +1584,26 @@ export default function App() {
                 </div>
               </div>
             </div>
+            </div>
+
+            {/* 左下角：互動式木質書架「📖 音樂日記 >」（點擊月份書脊即可取下翻開日記） */}
+            <DiaryBookshelfCard diaries={diaries} onOpenDiary={openDiaryModal} />
           </div>
 
-          {/* 右側：播放清單 (支援 🔻/🔺 折疊收起) */}
+          {/* 右側：全高播放清單 (支援 🔻/🔺 折疊收起與左側索引列定位) */}
           <div
+            ref={playlistSectionRef}
+            onClick={() => setIsPlaylistFocused(true)}
             className={`${
               isPlaylistCollapsed ? 'lg:col-span-12' : 'lg:col-span-5 xl:col-span-4'
-            } min-w-0 w-full transition-all duration-300`}
+            } min-w-0 w-full flex flex-col transition-all duration-300 ${
+              isPlaylistFocused ? 'ring-2 ring-[#C2825D]/60 rounded-3xl' : ''
+            }`}
           >
             <PlaylistDrawer
               currentQueue={currentQueue}
+              allSongs={allSongs}
+              externalSearchQuery={globalSearchQuery}
               currentSongId={currentSong.id}
               playlists={playlists}
               activePlaylistId={activePlaylistId}
@@ -1526,6 +1621,8 @@ export default function App() {
                 await deletePlaylist(id);
                 cloud.deletePlaylistFromCloud(id).catch(() => {});
               }}
+              onAddSongToPlaylist={addSongToPlaylist}
+              onRemoveSongFromPlaylist={removeSongFromPlaylist}
               onReorderSongs={reorderActiveSongs}
               onOpenSortModal={() => setIsSortModalOpen(true)}
               onOpenReportModal={() => setIsReportModalOpen(true)}
@@ -1533,12 +1630,46 @@ export default function App() {
           </div>
         </div>
       ) : (
-        <div className="w-full max-w-md p-12 border border-dashed border-zinc-800 rounded-3xl text-center text-zinc-500 text-sm space-y-4 my-auto">
-          <p className="text-3xl">💿</p>
-          <p>尚未匯入音樂或歷史歌曲庫為空。</p>
-          <p className="text-xs text-zinc-600">
-            點擊右上角「+ 匯入多首 MP3」或「▶ 連接 YouTube」開始播放。
-          </p>
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch my-auto">
+          <div className="lg:col-span-7 flex flex-col gap-5">
+            <div className="w-full p-10 border border-dashed border-zinc-800 rounded-3xl text-center text-zinc-500 text-sm space-y-3 bg-zinc-900/40 backdrop-blur-md">
+              <p className="text-3xl">💿</p>
+              <p className="font-semibold">尚未匯入音樂或歷史歌曲庫為空。</p>
+              <p className="text-xs text-zinc-500">
+                點擊右上角「+ 匯入多首 MP3」或「▶ 連接 YouTube」開始播放黑膠。
+              </p>
+            </div>
+            <DiaryBookshelfCard diaries={diaries} onOpenDiary={openDiaryModal} />
+          </div>
+          <div className="lg:col-span-5">
+            <PlaylistDrawer
+              currentQueue={currentQueue}
+              allSongs={allSongs}
+              externalSearchQuery={globalSearchQuery}
+              currentSongId={null}
+              playlists={playlists}
+              activePlaylistId={activePlaylistId}
+              currentSort={currentSort}
+              isCollapsed={false}
+              onToggleCollapse={() => {}}
+              onSelectSong={onSelectSong}
+              onRemoveSong={handleRemoveSong}
+              onClearAll={handleClearAll}
+              onSwitchPlaylist={setActivePlaylistId}
+              onCreatePlaylist={async (name) => {
+                await createPlaylist(name);
+              }}
+              onDeletePlaylist={async (id) => {
+                await deletePlaylist(id);
+                cloud.deletePlaylistFromCloud(id).catch(() => {});
+              }}
+              onAddSongToPlaylist={addSongToPlaylist}
+              onRemoveSongFromPlaylist={removeSongFromPlaylist}
+              onReorderSongs={reorderActiveSongs}
+              onOpenSortModal={() => setIsSortModalOpen(true)}
+              onOpenReportModal={() => setIsReportModalOpen(true)}
+            />
+          </div>
         </div>
       )}
 
@@ -1718,6 +1849,8 @@ export default function App() {
           <span>問題回饋與每月報表</span>
         </button>
       </footer>
+        </div>
+      </div>
     </div>
   );
 }

@@ -217,6 +217,8 @@ input[type='range']:hover {
 .munote-light .bg-zinc-900,
 .munote-light .bg-zinc-900\/80,
 .munote-light .bg-zinc-900\/70,
+.munote-light .bg-zinc-900\/75,
+.munote-light .bg-zinc-900\/80,
 .munote-light .bg-zinc-900\/90,
 .munote-light .bg-zinc-900\/95,
 .munote-light .bg-stone-900\/75,
@@ -251,13 +253,22 @@ input[type='range']:hover {
 .munote-light .bg-zinc-800\/80,
 .munote-light .bg-zinc-800\/90,
 .munote-light .bg-zinc-700,
+.munote-light .bg-zinc-700\/50,
+.munote-light .bg-zinc-700\/60,
+.munote-light .bg-zinc-700\/70,
 .munote-light .bg-zinc-700\/80 {
   background-color: rgba(246, 231, 217, 0.88) !important;
 }
 
 .munote-light .hover\:bg-zinc-700:hover,
-.munote-light .hover\:bg-zinc-800:hover {
-  background-color: rgba(235, 210, 188, 0.95) !important;
+.munote-light .hover\:bg-zinc-700\/50:hover,
+.munote-light .hover\:bg-zinc-700\/60:hover,
+.munote-light .hover\:bg-zinc-700\/70:hover,
+.munote-light .hover\:bg-zinc-700\/80:hover,
+.munote-light .hover\:bg-zinc-800:hover,
+.munote-light .hover\:bg-zinc-800\/60:hover,
+.munote-light .hover\:bg-zinc-800\/80:hover {
+  background-color: rgba(235, 210, 188, 0.92) !important;
 }
 
 .munote-light .border-zinc-800,
@@ -371,6 +382,21 @@ input[type='range']:hover {
   color: #3d2718 !important;
 }
 
+/* 正在播放歌曲列與播放次數標籤（暖陽焦糖高對比，取代冷紫色） */
+.munote-light .munote-song-active {
+  background-color: rgba(236, 189, 157, 0.36) !important;
+  border-color: rgba(185, 123, 87, 0.65) !important;
+}
+
+.munote-light .munote-song-active-title {
+  color: #7c3b16 !important;
+}
+
+.munote-light .munote-song-count {
+  background-color: rgba(210, 164, 141, 0.28) !important;
+  color: #6b3c1f !important;
+}
+
 /* 保護實體黑膠唱片本身永遠是深黑色亮面 */
 .munote-light .vinyl-disc-surface {
   background-color: #09090b !important;
@@ -468,6 +494,57 @@ input[type='range']:hover {
   background: #fff9f2;
   border: 2px solid #d28a62;
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================================
+   左側縫線皮革筆記本索引列 (Stitched Leather Index Sidebar)
+   在暖陽淺色模式與深色模式下皆維持溫潤深焙皮革質感與高對比奶油字
+   ============================================================================ */
+.munote-leather-sidebar {
+  background:
+    radial-gradient(circle at 25% 18%, rgba(255, 224, 198, 0.09) 0%, transparent 48%),
+    radial-gradient(circle at 80% 78%, rgba(30, 14, 6, 0.28) 0%, transparent 55%),
+    linear-gradient(90deg, #5b3b2a 0%, #704b37 16%, #664331 82%, #593928 100%) !important;
+  color: #f6e7d6 !important;
+  box-shadow:
+    6px 14px 36px rgba(46, 26, 15, 0.34),
+    inset 1px 0 0 rgba(255, 232, 210, 0.14),
+    inset -2px 0 6px rgba(28, 14, 7, 0.28);
+}
+
+.munote-leather-sidebar .leather-nav-item,
+.munote-light .munote-leather-sidebar .leather-nav-item,
+.munote-light .munote-leather-sidebar span,
+.munote-light .munote-leather-sidebar svg {
+  color: #f6e7d6 !important;
+}
+
+.munote-leather-sidebar .leather-nav-idle:hover {
+  background-color: rgba(246, 231, 214, 0.12) !important;
+}
+
+.munote-leather-sidebar .leather-nav-active {
+  background: linear-gradient(145deg, #b3805c 0%, #9b6b49 100%) !important;
+  box-shadow:
+    0 6px 16px rgba(34, 18, 10, 0.32),
+    inset 0 1px 0 rgba(255, 238, 220, 0.25) !important;
+}
+
+.munote-leather-popover {
+  background: linear-gradient(155deg, #644130 0%, #4e3123 100%) !important;
+  border: 1px solid rgba(218, 179, 144, 0.45) !important;
+  color: #f8ebdc !important;
+}
+
+.munote-light .munote-leather-popover,
+.munote-light .munote-leather-popover p,
+.munote-light .munote-leather-popover span,
+.munote-light .munote-leather-popover button {
+  color: #f8ebdc !important;
+}
+
+.munote-leather-popover .leather-pop-btn:hover {
+  background-color: rgba(246, 231, 214, 0.16) !important;
 }
 
 .munote-light input,

@@ -3,6 +3,8 @@ import type { SongItem, Playlist, SortOption } from '../types/song';
 
 interface PlaylistDrawerProps {
   currentQueue: SongItem[];
+  allSongs?: SongItem[];
+  externalSearchQuery?: string;
   currentSongId: string | null;
   playlists: Playlist[];
   activePlaylistId: string;
@@ -15,6 +17,8 @@ interface PlaylistDrawerProps {
   onSwitchPlaylist: (playlistId: string) => void;
   onCreatePlaylist: (name: string) => Promise<void>;
   onDeletePlaylist: (playlistId: string) => Promise<void>;
+  onAddSongToPlaylist?: (playlistId: string, songId: string) => Promise<void>;
+  onRemoveSongFromPlaylist?: (playlistId: string, songId: string) => Promise<void>;
   onReorderSongs?: (fromSongId: string, toSongId: string) => void;
   onOpenSortModal: () => void;
   onOpenReportModal: () => void;
@@ -31,6 +35,8 @@ const SORT_LABELS: Record<SortOption, string> = {
 
 export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
   currentQueue,
+  allSongs = [],
+  externalSearchQuery = '',
   currentSongId,
   playlists,
   activePlaylistId,
@@ -43,6 +49,8 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
   onSwitchPlaylist,
   onCreatePlaylist,
   onDeletePlaylist,
+  onAddSongToPlaylist,
+  onRemoveSongFromPlaylist,
   onReorderSongs,
   onOpenSortModal,
   onOpenReportModal,
@@ -50,21 +58,32 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreatingList, setIsCreatingList] = useState(false);
   const [newListName, setNewListName] = useState('');
+  const [isPickingSongs, setIsPickingSongs] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState('');
   const [draggedSongId, setDraggedSongId] = useState<string | null>(null);
   const [dragOverSongId, setDragOverSongId] = useState<string | null>(null);
+
+  const isCustomPlaylist =
+    activePlaylistId !== 'all' && activePlaylistId !== 'monthly-favorites';
+  const activeCustomPlaylist = useMemo(
+    () => playlists.find((p) => p.id === activePlaylistId) || null,
+    [playlists, activePlaylistId]
+  );
+
+  const effectiveSearchQuery = (externalSearchQuery || searchQuery).trim();
 
   const canManualReorder =
     Boolean(onReorderSongs) &&
     activePlaylistId !== 'monthly-favorites' &&
-    !searchQuery.trim();
+    !effectiveSearchQuery;
 
   const filteredPlaylist = useMemo(() => {
-    if (!searchQuery.trim()) return currentQueue;
-    const q = searchQuery.toLowerCase();
+    if (!effectiveSearchQuery) return currentQueue;
+    const q = effectiveSearchQuery.toLowerCase();
     return currentQueue.filter(
       (s) => s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q)
     );
-  }, [currentQueue, searchQuery]);
+  }, [currentQueue, effectiveSearchQuery]);
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +91,17 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
     await onCreatePlaylist(newListName.trim());
     setNewListName('');
     setIsCreatingList(false);
+    setPickerQuery('');
+    setIsPickingSongs(true);
   };
+
+  const pickerFilteredSongs = useMemo(() => {
+    if (!pickerQuery.trim()) return allSongs;
+    const q = pickerQuery.toLowerCase();
+    return allSongs.filter(
+      (s) => s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q)
+    );
+  }, [allSongs, pickerQuery]);
 
   // 當清單收合時，僅顯示極簡的頂部條與 🔺 打開按鈕
   if (isCollapsed) {
@@ -95,7 +124,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
   }
 
   return (
-    <div className="w-full bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 flex flex-col h-[540px] shadow-xl backdrop-blur-xl transition-all">
+    <div className="w-full bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 flex flex-col h-full min-h-[560px] lg:max-h-[680px] shadow-xl backdrop-blur-xl transition-all">
       {/* 頂部標題列與功能操作按鈕 */}
       <div className="flex justify-between items-center pb-3 border-b border-zinc-800">
         <div className="flex items-center gap-2">
@@ -136,7 +165,10 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
       {/* 播放清單切換標籤 (Tab Selector) */}
       <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button
-          onClick={() => onSwitchPlaylist('all')}
+          onClick={() => {
+            setIsPickingSongs(false);
+            onSwitchPlaylist('all');
+          }}
           className={`px-3 py-1 text-xs rounded-xl whitespace-nowrap transition font-semibold border ${
             activePlaylistId === 'all'
               ? 'munote-tab-active bg-[#B97B57] text-white border-[#C88C68]/60 shadow-sm'
@@ -147,7 +179,10 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
         </button>
 
         <button
-          onClick={() => onSwitchPlaylist('monthly-favorites')}
+          onClick={() => {
+            setIsPickingSongs(false);
+            onSwitchPlaylist('monthly-favorites');
+          }}
           className={`px-3 py-1 text-xs rounded-xl whitespace-nowrap transition font-semibold flex items-center gap-1 border ${
             activePlaylistId === 'monthly-favorites'
               ? 'munote-tab-fav-active bg-amber-600 text-white border-amber-500/60 shadow-sm'
@@ -222,7 +257,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
         )}
       </div>
 
-      {/* 搜尋欄位與曲目總數 */}
+      {/* 搜尋欄位與曲目總數（自訂清單額外顯示「+ 加入歌曲」按鈕） */}
       <div className="mt-2.5 flex items-center gap-2">
         <input
           type="text"
@@ -231,10 +266,94 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
           placeholder="🔍 搜尋歌名、歌手..."
           className="flex-1 px-3 py-1.5 text-xs bg-zinc-800/70 border border-zinc-700/60 rounded-xl focus:outline-none focus:border-indigo-500 text-white placeholder-zinc-500 transition"
         />
+        {isCustomPlaylist && onAddSongToPlaylist && (
+          <button
+            type="button"
+            onClick={() => setIsPickingSongs((prev) => !prev)}
+            className={`px-2.5 py-1.5 text-[11px] font-semibold rounded-xl border whitespace-nowrap transition shrink-0 ${
+              isPickingSongs
+                ? 'munote-tab-active bg-[#B97B57] text-white border-[#C88C68]/60'
+                : 'munote-tab-add bg-zinc-800/80 text-amber-300 border-amber-500/35 hover:bg-zinc-700/80'
+            }`}
+            title="從曲庫勾選歌曲加入這個自訂播放清單"
+          >
+            {isPickingSongs ? '✓ 完成挑選' : '+ 加入歌曲'}
+          </button>
+        )}
         <span className="text-[11px] text-zinc-500 font-mono shrink-0">
           {filteredPlaylist.length} 首
         </span>
       </div>
+
+      {/* 自訂清單專屬：從曲庫挑選歌曲加入／移除面板 */}
+      {isCustomPlaylist && isPickingSongs && activeCustomPlaylist && (
+        <div className="mt-2.5 p-2.5 rounded-2xl bg-zinc-800/70 border border-[#C88C68]/45 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-amber-300 truncate">
+              🎵 勾選歌曲加入「{activeCustomPlaylist.name}」
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsPickingSongs(false)}
+              className="text-[11px] text-zinc-400 hover:text-white px-1.5 py-0.5 rounded-lg"
+            >
+              完成
+            </button>
+          </div>
+          {allSongs.length > 5 && (
+            <input
+              type="text"
+              value={pickerQuery}
+              onChange={(e) => setPickerQuery(e.target.value)}
+              placeholder="快速篩選曲庫歌曲..."
+              className="w-full px-2.5 py-1 text-xs bg-zinc-900/70 border border-zinc-700/60 rounded-lg focus:outline-none text-white placeholder-zinc-500"
+            />
+          )}
+          <div className="max-h-40 overflow-y-auto space-y-1 pr-0.5 no-scrollbar">
+            {pickerFilteredSongs.length > 0 ? (
+              pickerFilteredSongs.map((song) => {
+                const isInList = activeCustomPlaylist.songIds.includes(song.id);
+                return (
+                  <button
+                    key={song.id}
+                    type="button"
+                    onClick={() => {
+                      if (isInList) {
+                        onRemoveSongFromPlaylist?.(activeCustomPlaylist.id, song.id);
+                      } else {
+                        onAddSongToPlaylist?.(activeCustomPlaylist.id, song.id);
+                      }
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl text-left text-xs transition ${
+                      isInList
+                        ? 'bg-[#B97B57]/20 border border-[#C88C68]/50'
+                        : 'hover:bg-zinc-700/50 border border-transparent'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium truncate text-zinc-200">{song.title}</p>
+                      <p className="text-[10px] text-zinc-500 truncate">{song.artist}</p>
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold shrink-0 border ${
+                        isInList
+                          ? 'munote-tab-active bg-[#B97B57] text-white border-[#C88C68]/60'
+                          : 'munote-tab-add bg-zinc-700/70 text-zinc-200 border-zinc-600/70'
+                      }`}
+                    >
+                      {isInList ? '✓ 已加入' : '+ 加入'}
+                    </span>
+                  </button>
+                );
+              })
+            ) : (
+              <p className="text-[11px] text-zinc-500 text-center py-3">
+                {allSongs.length === 0 ? '目前曲庫尚無歌曲，請先匯入 MP3 或 YouTube' : '查無相符歌曲'}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 歌曲列表 */}
       <div className="overflow-y-auto mt-3 space-y-1.5 pr-1 flex-1 no-scrollbar">
@@ -278,7 +397,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
                 onClick={() => onSelectSong(song.id)}
                 className={`group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition ${
                   isCurrent
-                    ? 'bg-indigo-600/20 border border-indigo-500/30 text-white'
+                    ? 'munote-song-active bg-[#B97B57]/20 border border-[#C88C68]/45 text-white'
                     : 'hover:bg-zinc-800/60 text-zinc-400'
                 } ${isDragged ? 'opacity-45 scale-[0.98]' : ''} ${
                   isDragOver ? 'border-t-2 border-[#C2825D] bg-[#E6B08C]/15' : ''
@@ -307,7 +426,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
                   <div className="min-w-0 flex-1">
                     <p
                       className={`text-xs font-medium truncate ${
-                        isCurrent ? 'text-indigo-300 font-bold' : 'text-zinc-200'
+                        isCurrent ? 'munote-song-active-title text-amber-300 font-bold' : 'text-zinc-200'
                       }`}
                     >
                       {song.title}
@@ -317,7 +436,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
                         {song.artist}
                       </p>
                       {song.playCount !== undefined && song.playCount > 0 && (
-                        <span className="text-[9px] text-indigo-400 font-mono bg-indigo-500/10 px-1 rounded">
+                        <span className="munote-song-count text-[9px] text-amber-300 font-mono bg-amber-500/15 px-1.5 rounded">
                           {song.playCount} 次
                         </span>
                       )}
@@ -369,10 +488,14 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      onRemoveSong(song.id);
+                      if (isCustomPlaylist && onRemoveSongFromPlaylist) {
+                        onRemoveSongFromPlaylist(activePlaylistId, song.id);
+                      } else {
+                        onRemoveSong(song.id);
+                      }
                     }}
                     className="opacity-0 group-hover:opacity-100 hover:text-rose-400 text-zinc-600 p-1 text-xs transition"
-                    title="移除此曲目"
+                    title={isCustomPlaylist ? '從此清單移除' : '從曲庫移除此曲目'}
                   >
                     ✕
                   </button>
@@ -381,9 +504,18 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = React.memo(({
             );
           })
         ) : (
-          <div className="h-full flex flex-col items-center justify-center text-xs text-zinc-500 gap-1">
-            <span className="text-xl">🎵</span>
+          <div className="h-full flex flex-col items-center justify-center text-xs text-zinc-500 gap-2 py-6">
+            <span className="text-2xl">🎵</span>
             <span>{searchQuery ? '查無相符歌曲' : '此清單目前尚無歌曲'}</span>
+            {isCustomPlaylist && onAddSongToPlaylist && !isPickingSongs && (
+              <button
+                type="button"
+                onClick={() => setIsPickingSongs(true)}
+                className="munote-tab-active mt-1 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#B97B57] text-white shadow-sm transition active:scale-95"
+              >
+                + 從曲庫挑選歌曲加入
+              </button>
+            )}
           </div>
         )}
       </div>

@@ -21,7 +21,7 @@ export const ListeningReportModal: React.FC<ListeningReportModalProps> = ({
   onClose,
   songs,
   diaries = [],
-  playerName = 'MUNote',
+  playerName = 'Re:Note',
   onPlayMonthlyFavorites,
 }) => {
   const [exportingCard, setExportingCard] = useState(false);

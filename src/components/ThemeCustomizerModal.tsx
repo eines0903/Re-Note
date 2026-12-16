@@ -162,7 +162,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
                 }}
               />
               <span className="text-xs font-bold text-white drop-shadow relative z-10">
-                MUNote 氛圍即時預覽
+                Re:Note 氛圍即時預覽
               </span>
               <span
                 className="px-2.5 py-1 rounded-full text-[10px] font-bold text-zinc-950 shadow relative z-10"

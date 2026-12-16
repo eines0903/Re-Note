@@ -136,7 +136,7 @@ export const MusicDiaryModal: React.FC<MusicDiaryModalProps> = ({
       updatedAt: now,
       songId: existing?.songId || currentSong?.id || '',
       songTitle: existing?.songTitle || currentSong?.title || '今日靜謐時光',
-      songArtist: existing?.songArtist || currentSong?.artist || 'MUNote',
+      songArtist: existing?.songArtist || currentSong?.artist || 'Re:Note',
       songCoverUrl: existing?.songCoverUrl || currentSong?.coverUrl || '',
       mood: selectedMood,
       note: note.trim(),
@@ -206,7 +206,7 @@ export const MusicDiaryModal: React.FC<MusicDiaryModalProps> = ({
               MUSIC DIARY
             </p>
             <h2 className="text-2xl sm:text-3xl font-black tracking-widest text-[#FFF8F0] drop-shadow">
-              MUNote 音樂日記本
+              Re:Note 音樂日記本
             </h2>
             <p className="text-xs text-[#F5DEC6] mt-1">
               把每一天的旋律與心情，溫柔收藏在紙頁裡
@@ -222,7 +222,7 @@ export const MusicDiaryModal: React.FC<MusicDiaryModalProps> = ({
               <span className="text-lg">📔</span>
               <div>
                 <h2 className="text-sm sm:text-base font-black text-[#2C1D13] tracking-wide">
-                  MUNote 音樂日記本
+                  Re:Note 音樂日記本
                 </h2>
                 <p className="text-[11px] text-[#6E503B]">
                   已收藏 {diaries.length} 篇有溫度的聲音回憶
@@ -315,7 +315,7 @@ export const MusicDiaryModal: React.FC<MusicDiaryModalProps> = ({
                             {currentSong?.title || '今日靜謐時光'}
                           </p>
                           <p className="text-xs text-[#6E503B] truncate">
-                            {currentSong?.artist || 'MUNote'}
+                            {currentSong?.artist || 'Re:Note'}
                           </p>
                         </div>
                       </div>
@@ -367,7 +367,7 @@ export const MusicDiaryModal: React.FC<MusicDiaryModalProps> = ({
                   <div className="space-y-2 flex-1 flex flex-col">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#6E4932]">
-                        Dear MUNote · {dateKey}
+                        Dear Re:Note · {dateKey}
                       </span>
                       <span className="text-[11px] font-semibold text-[#8A5A3B]">
                         {getMoodPalette(selectedMood).icon} {getMoodPalette(selectedMood).label}

@@ -72,7 +72,7 @@ export const FeatureGuideModal: React.FC<FeatureGuideModalProps> = ({
             </span>
             <div>
               <h2 className="text-base sm:text-lg font-bold tracking-wide">
-                MUNote 隱藏巧思與使用小技巧
+                Re:Note 隱藏巧思與使用小技巧
               </h2>
               <p className="text-[11px] text-zinc-400">
                 1 分鐘認識歌詞自動對齊、MV 前奏偵測與 3D 音樂日記本

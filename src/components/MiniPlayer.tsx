@@ -44,7 +44,7 @@ const EQ_BARS = [
 export const MiniPlayer: React.FC<MiniPlayerProps> = ({
   isOpen,
   isWindowShrunk = false,
-  playerName = 'MUNote',
+  playerName = 'Re:Note',
   currentSong,
   isPlaying,
   currentTime,
@@ -374,7 +374,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
       }
     } else if (!silent) {
       alert(
-        '💡 您的瀏覽器尚未原生支援 Document Picture-in-Picture API。\n建議使用最新版 Google Chrome 或 Microsoft Edge，即可一鍵將 MUNote 播放泡泡獨立飄在所有分頁與 Windows 桌面上！'
+        '💡 您的瀏覽器尚未原生支援 Document Picture-in-Picture API。\n建議使用最新版 Google Chrome 或 Microsoft Edge，即可一鍵將 Re:Note 播放泡泡獨立飄在所有分頁與 Windows 桌面上！'
       );
     }
     return false;
@@ -484,7 +484,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             {/* 中：歌曲名稱 + 可拖曳微型進度條 */}
             <div className="min-w-0 flex-1">
               <p className="island-title text-[11px] font-bold truncate leading-tight">
-                {currentSong?.title || 'MUNote 動態島'}
+                {currentSong?.title || 'Re:Note 動態島'}
               </p>
               {renderSeekSlider('island-pill')}
             </div>
@@ -590,7 +590,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
                     onExpand();
                   }}
                   className="island-btn p-1 rounded-lg text-[11px] transition"
-                  title="⤢ 展開回完整 MUNote 主畫面"
+                  title="⤢ 展開回完整 Re:Note 主畫面"
                 >
                   ⤢
                 </button>
@@ -900,7 +900,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
               className="text-[10px] text-zinc-400 truncate"
               title={currentSong?.artist || ''}
             >
-              {currentSong?.artist || 'MUNote'}
+              {currentSong?.artist || 'Re:Note'}
             </p>
 
             {renderSeekSlider('card')}
@@ -1048,7 +1048,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
       className={`select-none group transition-transform flex flex-col items-center gap-2 ${
         inPip ? '' : isDragging ? 'cursor-grabbing scale-105' : 'cursor-grab hover:scale-[1.03]'
       }`}
-      title={`${currentSong?.title || 'MUNote 迷你黑膠泡泡'}（雙擊切換動態島）`}
+      title={`${currentSong?.title || 'Re:Note 迷你黑膠泡泡'}（雙擊切換動態島）`}
     >
       {/* 外圈即時進度光環 ＋ 旋轉黑膠本體 */}
       <div
@@ -1122,7 +1122,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             onExpand();
           }}
           className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center text-[11px] shadow-md border border-white/40 transition"
-          title="⤢ 回到完整 MUNote 播放器"
+          title="⤢ 回到完整 Re:Note 播放器"
         >
           ⤢
         </button>
@@ -1150,9 +1150,9 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
         <div className="w-full flex items-center justify-between gap-1.5">
           <span
             className="island-title text-[10px] font-bold truncate flex-1 text-center"
-            title={currentSong?.title || 'MUNote'}
+            title={currentSong?.title || 'Re:Note'}
           >
-            {currentSong?.title || 'MUNote 播放泡泡'}
+            {currentSong?.title || 'Re:Note 播放泡泡'}
           </span>
           {renderEqBars('sm')}
         </div>
